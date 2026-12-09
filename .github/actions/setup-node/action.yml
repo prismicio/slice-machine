@@ -8,5 +8,5 @@ runs:
       uses: actions/setup-node@v4
       with:
         cache: yarn
-        node-version: lts/*
+        node-version: 24
         registry-url: https://registry.npmjs.org
