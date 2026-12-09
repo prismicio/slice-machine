@@ -69,3 +69,29 @@ it("logs out the user if they are logged in with an expired token", async (ctx) 
 	expect(authState?.shortId).toBe(undefined);
 	expect(authState?.intercomHash).toBe(undefined);
 });
+
+it("renews an expired token instead of logging out", async (ctx) => {
+	const prismicAuthManager = createPrismicAuthManager();
+
+	mockPrismicAuthAPI(ctx, {
+		validateEndpoint: {
+			isValid: false,
+		},
+		refreshAuthTokenEndpoint: {
+			renewedToken: "renewed-token",
+		},
+	});
+	mockPrismicUserAPI(ctx);
+
+	await prismicAuthManager.login(createPrismicAuthLoginResponse());
+
+	const res = await Promise.all([
+		prismicAuthManager.checkIsLoggedIn(),
+		prismicAuthManager.checkIsLoggedIn(),
+	]);
+
+	const authState = await readPrismicAuthState();
+
+	expect(res).toStrictEqual([true, true]);
+	expect(authState?.cookies).toMatch("prismic-auth=renewed-token");
+});

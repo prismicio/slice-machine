@@ -26,6 +26,7 @@ it("returns global Slice Machine state", async () => {
 		PrismicUnsplash: "https://unsplash.prismic.io/",
 		SliceMachineV1: "https://sm-api.prismic.io/v1/",
 		RepositoryService: "https://api.internal.prismic.io/repository/",
+		AuthenticationService: "https://api.internal.prismic.io/authentication/",
 		LocaleService: "https://api.internal.prismic.io/locale/",
 		CustomTypeService: "https://api.internal.prismic.io/custom-type/",
 		GitService: "https://api.internal.prismic.io/git/",

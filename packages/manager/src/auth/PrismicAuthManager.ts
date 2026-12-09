@@ -114,6 +114,8 @@ export class PrismicAuthManager {
 	// project? If not, this internal state can be removed.
 	scopedDirectory: string;
 
+	private _renewal: Promise<boolean> | undefined;
+
 	constructor({
 		scopedDirectory = os.homedir(),
 	}: PrismicAuthManagerConstructorArgs = {}) {
@@ -234,6 +236,22 @@ export class PrismicAuthManager {
 			}
 
 			if (!res || !res.ok) {
+				// A parallel check may have renewed it already.
+				const { cookies } = await this._readPersistedAuthState();
+				if (
+					cookies[AUTH_COOKIE_KEY] &&
+					cookies[AUTH_COOKIE_KEY] !== authState.cookies[AUTH_COOKIE_KEY]
+				) {
+					return true;
+				}
+
+				this._renewal ??= this._renewAuthenticationToken(
+					authState.cookies[AUTH_COOKIE_KEY],
+				).finally(() => (this._renewal = undefined));
+				if (await this._renewal) {
+					return true;
+				}
+
 				await this.logout();
 
 				return false;
@@ -310,6 +328,43 @@ export class PrismicAuthManager {
 		return await this._getProfileForAuthenticationToken({
 			authenticationToken,
 		});
+	}
+
+	// The token is a copy of the dashboard's, which expires after an hour. The
+	// authentication API renews it from the dashboard's login.
+	private async _renewAuthenticationToken(
+		authenticationToken: string,
+	): Promise<boolean> {
+		const url = new URL(
+			"./refreshAuthToken",
+			API_ENDPOINTS.AuthenticationService,
+		);
+
+		let res;
+		try {
+			res = await fetch(url.toString(), {
+				method: "POST",
+				headers: {
+					Cookie: `${AUTH_COOKIE_KEY}=${authenticationToken}`,
+					"User-Agent": SLICE_MACHINE_USER_AGENT,
+				},
+			});
+		} catch (error) {
+			return false;
+		}
+
+		const renewedToken = (res.headers.raw()["set-cookie"] ?? [])
+			.map((setCookie) => parseCookies(setCookie)[AUTH_COOKIE_KEY])
+			.find(Boolean);
+		if (!res.ok || !renewedToken) {
+			return false;
+		}
+
+		const authState = await this._readPersistedAuthState();
+		authState.cookies[AUTH_COOKIE_KEY] = renewedToken;
+		await this._writePersistedAuthState(authState);
+
+		return true;
 	}
 
 	private async _getProfileForAuthenticationToken(

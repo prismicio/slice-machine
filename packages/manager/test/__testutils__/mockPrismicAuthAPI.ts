@@ -10,6 +10,9 @@ type MockPrismicAuthAPIConfig = {
 		isSuccessful?: boolean;
 		refreshedToken?: string;
 	};
+	refreshAuthTokenEndpoint?: {
+		renewedToken?: string;
+	};
 };
 
 type MockPrismicUserAPIReturnType = {
@@ -48,6 +51,17 @@ export const mockPrismicAuthAPI = (
 					return res(ctx.text(refreshtokenEndpointConfig.refreshedToken));
 				} else {
 					return res(ctx.status(401));
+				}
+			},
+		),
+		rest.post(
+			"https://api.internal.prismic.io/authentication/refreshAuthToken",
+			(req, res, ctx) => {
+				const renewedToken = config?.refreshAuthTokenEndpoint?.renewedToken;
+				if (renewedToken && req.cookies["prismic-auth"]) {
+					return res(ctx.status(204), ctx.cookie("prismic-auth", renewedToken));
+				} else {
+					return res(ctx.status(403));
 				}
 			},
 		),
