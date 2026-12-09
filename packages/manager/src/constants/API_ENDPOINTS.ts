@@ -11,6 +11,7 @@ export type APIEndpoints = {
 	PrismicUnsplash: string;
 	SliceMachineV1: string;
 	RepositoryService: string;
+	AuthenticationService: string;
 	LocaleService: string;
 	CustomTypeService: string;
 	GitService: string;
@@ -40,6 +41,10 @@ export const API_ENDPOINTS: APIEndpoints = (() => {
 				RepositoryService: addTrailingSlash(
 					process.env.repository_api ??
 						"https://api.internal.wroom.io/repository/",
+				),
+				AuthenticationService: addTrailingSlash(
+					process.env.authentication_api ??
+						"https://api.internal.wroom.io/authentication/",
 				),
 				LocaleService: addTrailingSlash(
 					process.env.locale_api ?? "https://api.internal.wroom.io/locale/",
@@ -98,6 +103,7 @@ If you didn't intend to run Slice Machine this way, stop it immediately and unse
 				PrismicUnsplash: "https://unsplash.wroom.io/",
 				SliceMachineV1: "https://sm-api.wroom.io/v1/",
 				RepositoryService: "https://api.internal.wroom.io/repository/",
+				AuthenticationService: "https://api.internal.wroom.io/authentication/",
 				LocaleService: "https://api.internal.wroom.io/locale/",
 				CustomTypeService: "https://api.internal.wroom.io/custom-type/",
 				GitService: "https://api.internal.wroom.io/git/",
@@ -117,6 +123,7 @@ If you didn't intend to run Slice Machine this way, stop it immediately and unse
 				PrismicUnsplash: `https://unsplash.${process.env.SM_ENV}-wroom.com/`,
 				SliceMachineV1: `https://sm-api.${process.env.SM_ENV}-wroom.com/v1/`,
 				RepositoryService: `https://api.internal.${process.env.SM_ENV}-wroom.com/repository/`,
+				AuthenticationService: `https://api.internal.${process.env.SM_ENV}-wroom.com/authentication/`,
 				LocaleService: `https://api.internal.${process.env.SM_ENV}-wroom.com/locale/`,
 				CustomTypeService: `https://api.internal.${process.env.SM_ENV}-wroom.com/custom-type/`,
 				GitService: `https://api.internal.${process.env.SM_ENV}-wroom.com/git/`,
@@ -135,6 +142,8 @@ If you didn't intend to run Slice Machine this way, stop it immediately and unse
 				PrismicUnsplash: "https://unsplash.prismic.io/",
 				SliceMachineV1: "https://sm-api.prismic.io/v1/",
 				RepositoryService: "https://api.internal.prismic.io/repository/",
+				AuthenticationService:
+					"https://api.internal.prismic.io/authentication/",
 				LocaleService: "https://api.internal.prismic.io/locale/",
 				CustomTypeService: "https://api.internal.prismic.io/custom-type/",
 				GitService: "https://api.internal.prismic.io/git/",
